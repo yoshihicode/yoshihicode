@@ -2,112 +2,62 @@ name: Update README cards
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 0 * * *" # 毎日 09:00 JST
   workflow_dispatch:
 
 jobs:
-  build:
+  generate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        repo:
+          - go-puyo
+          - maze3d
+          - 4-in-a-row-go
+          - cubectl
+          - aclock
+          - candle
+          - kumihan4md
+          - myt
+          - shareyourrepo
+          - flare-tanks
+          - ip-assess-web
+          - workers_ai_dev_team
+    steps:
+      - name: Light card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=yoshihicode&repo=${{ matrix.repo }}&theme=default&bg_color=ffffff&border_color=d0d7de&description_lines_count=2
+          path: profile/pin-${{ matrix.repo }}-light.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Dark card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=yoshihicode&repo=${{ matrix.repo }}&theme=github_dark&border_color=30363d&description_lines_count=2
+          path: profile/pin-${{ matrix.repo }}-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pin-${{ matrix.repo }}
+          path: profile/*.svg
+
+  commit:
+    needs: generate
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v6
 
-      - name: Pin card (go-puyo)
-        uses: stats-organization/github-readme-stats-action@v2
+      - uses: actions/download-artifact@v4
         with:
-          card: pin
-          options: username=yoshihicode&repo=go-puyo&theme=transparent&hide_border=true
-          path: profile/pin-go-puyo.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (maze3d)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=maze3d&theme=transparent&hide_border=true
-          path: profile/pin-maze3d.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (4-in-a-row-go)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=4-in-a-row-go&theme=transparent&hide_border=true
-          path: profile/pin-4-in-a-row-go.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (cubectl)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=cubectl&theme=transparent&hide_border=true
-          path: profile/pin-cubectl.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (aclock)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=aclock&theme=transparent&hide_border=true
-          path: profile/pin-aclock.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (candle)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=candle&theme=transparent&hide_border=true
-          path: profile/pin-candle.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (kumihan4md)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=kumihan4md&theme=transparent&hide_border=true
-          path: profile/pin-kumihan4md.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (myt)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=myt&theme=transparent&hide_border=true
-          path: profile/pin-myt.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (shareyourrepo)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=shareyourrepo&theme=transparent&hide_border=true
-          path: profile/pin-shareyourrepo.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (flare-tanks)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=flare-tanks&theme=transparent&hide_border=true
-          path: profile/pin-flare-tanks.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (ip-assess-web)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=ip-assess-web&theme=transparent&hide_border=true
-          path: profile/pin-ip-assess-web.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin card (workers_ai_dev_team)
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=yoshihicode&repo=workers_ai_dev_team&theme=transparent&hide_border=true
-          path: profile/pin-workers_ai_dev_team.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: pin-*
+          path: profile
+          merge-multiple: true
 
       - name: Commit cards
         run: |
